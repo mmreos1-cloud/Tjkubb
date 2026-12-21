@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>วาดให้เดา</title>
+<meta name="claude:search" content="เกมวาดรูปให้เพื่อนเดาแบบออนไลน์สำหรับ 2 คน สร้างห้องด้วยรหัส ส่งรหัสให้เพื่อนเข้ามา สุ่มคนวาด วาดจนกดเสร็จ แล้วอีกคนเดาในช่องแชทด้านล่าง คล้าย Pictionary หรือ Skribbl.io แบบสองคน">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+<style>
+:root{--bg:#eef2f9;--card:#fff;--ink:#16203a;--mut:#5d6b8a;--line:#d5dcec;--acc:#e8365d;--acc-ink:#fff;--ok:#12856c;--soft:#e4e9f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1526;--card:#1a2238;--ink:#eef1fb;--mut:#9aa7c7;--line:#2c3757;--acc:#ff6f8d;--acc-ink:#1a0a10;--ok:#3fcfae;--soft:#252f4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1526;--card:#1a2238;--ink:#eef1fb;--mut:#9aa7c7;--line:#2c3757;--acc:#ff6f8d;--acc-ink:#1a0a10;--ok:#3fcfae;--soft:#252f4d;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 "Mali","Noto Sans Thai",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--soft);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);color:var(--acc-ink)}
+input{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px}
+[hidden]{display:none!important}
+.screen{height:100%;display:flex;flex-direction:column}
+.center{align-items:center;justify-content:center;padding:20px;text-align:center;gap:14px}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:2.3rem;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0}
+.or{color:var(--mut);font-size:.9rem}
+.code{font-size:2.6rem;font-weight:700;letter-spacing:.2em;background:var(--card);border:3px dashed var(--acc);border-radius:16px;padding:10px 6px 10px 20px;user-select:all}
+.err{color:var(--acc);min-height:1.4em;margin:0}
+#codeIn{text-transform:uppercase;letter-spacing:.2em;text-align:center}
+/* game */
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:2px solid var(--line)}
+.top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:.85rem;white-space:nowrap}
+.top button{padding:6px 10px;font-size:.85rem}
+#status{margin:0;padding:8px 12px;text-align:center;background:var(--soft);font-weight:700}
+#status .w{background:var(--acc);color:var(--acc-ink);border-radius:8px;padding:1px 10px;margin-left:4px}
+.stage{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;position:relative;padding:6px}
+#cv{background:#fff;border-radius:12px;border:2px solid var(--line);touch-action:none;display:block}
+#cv.on{cursor:crosshair;border-color:var(--acc)}
+#ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);padding:16px}
+#ov .card{background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:18px 22px;text-align:center;max-width:320px}
+#ov h2{margin:0 0 4px;font-size:1.5rem}
+#ov .ans{font-size:2rem;font-weight:700;margin:6px 0 12px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:4px 8px 8px}
+.sw{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.sw.sel,.sz.sel,.tb.sel{box-shadow:0 0 0 3px var(--acc)}
+.sz{width:34px;height:34px;padding:0;display:grid;place-items:center}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.tb{padding:6px 10px;font-size:.9rem}
+.chat{flex:0 0 32%;max-height:260px;min-height:140px;display:flex;flex-direction:column;background:var(--card);border-top:2px solid var(--line)}
+#log{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.m{max-width:85%;padding:5px 11px;border-radius:14px;background:var(--soft);overflow-wrap:anywhere}
+.m small{display:block;color:var(--mut);font-size:.72rem;line-height:1.2}
+.m.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink)}
+.m.me small{color:inherit;opacity:.8}
+.m.sys{align-self:center;background:none;color:var(--mut);font-size:.85rem;padding:0}
+.send{display:flex;gap:8px;padding:8px 12px}
+.send button{flex:none}
+@media (prefers-reduced-motion:no-preference){.m{animation:pop .15s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.4}}}
+</style>
+</head>
+<body>
+
+<section id="lobby" class="screen center">
+  <div class="box">
+    <h1>วาดให้เดา</h1>
+    <p class="sub">เล่นกับเพื่อน 2 คน คนหนึ่งวาด อีกคนเดา</p>
+    <input id="nm" maxlength="16" placeholder="ชื่อของคุณ" autocomplete="off">
+    <button id="mk" class="pri" disabled>สร้างห้องใหม่</button>
+    <span class="or">หรือใส่รหัสห้องของเพื่อน</span>
+    <input id="codeIn" maxlength="5" placeholder="รหัสห้อง" autocomplete="off">
+    <button id="jn" disabled>เข้าห้อง</button>
+    <p id="lerr" class="err" role="status">กำลังเชื่อมต่อ…</p>
+  </div>
+</section>
+
+<section id="wait" class="screen center" hidden>
+  <div class="box">
+    <p class="sub">ส่งรหัสนี้ให้เพื่อน แล้วเกมจะเริ่มทันทีที่เพื่อนเข้าห้อง</p>
+    <div class="code" id="wcode">-----</div>
+    <button id="cp">คัดลอกรหัส</button>
+    <p class="sub" id="wmsg">กำลังรอเพื่อน…</p>
+    <button id="wleave">ออกจากห้อง</button>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <div class="top">
+    <b id="who">วาดให้เดา</b>
+    <span class="chip" id="rc">รหัส</span>
+    <span class="chip" id="sc">ถูก 0</span>
+    <button id="leave">ออก</button>
+  </div>
+  <p id="status"></p>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="800" height="600"></canvas>
+    <div id="ov" hidden><div class="card"><h2 id="ovt"></h2><div>คำตอบคือ</div><div class="ans" id="ova"></div><button id="nx" class="pri">รอบต่อไป</button></div></div>
+  </div>
+  <div class="tools" id="tools"></div>
+  <div class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="send"><input id="ci" maxlength="200" placeholder="พิมพ์แชท…" autocomplete="off"><button id="cs" class="pri">ส่ง</button></div>
+  </div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+const WORDS=["แมว","สุนัข","ช้าง","ปลา","นก","ม้า","กระต่าย","เต่า","ไก่","หมู","วัว","งู","ผีเสื้อ","ปู","ดวงอาทิตย์","ดวงจันทร์","ดาว","ต้นไม้","ดอกไม้","ภูเขา","ทะเล","ฝน","รุ้ง","บ้าน","รถยนต์","รถไฟ","เรือ","เครื่องบิน","จักรยาน","ร่ม","แว่นตา","หมวก","รองเท้า","นาฬิกา","โทรศัพท์","หนังสือ","ดินสอ","เก้าอี้","เตียง","กุญแจ","แก้วน้ำ","พิซซ่า","ไอศกรีม","กล้วย","แตงโม","ไข่ดาว","เค้ก","กีตาร์","ลูกบอล","หัวใจ","ปราสาท","หุ่นยนต์","มังกร","ผี","เงือก","ตุ๊กตุ๊ก","ว่าว","บอลลูน","ภูเขาไฟ","สะพาน","ประตู"];
+const COLORS=["#1b1b1b","#e5384c","#ff9f1c","#ffd23f","#2bb673","#2f6fed","#8b5cf6","#8d5a3b"];
+const ALPHA="abcdefghjkmnpqrstuvwxyz23456789";
+const S={phase:"lobby",role:null,code:"",name:"",drawer:null,word:"",solved:0,round:0,strokes:[],reveal:"",win:false,guestHere:false};
+const T={color:COLORS[0],size:10,erase:false};
+let base=null,rc=null,names={};
+
+/* ---------- connect ---------- */
+(async()=>{
+  try{ base=await window.claude?.use("room"); }catch(e){}
+  const e=$("#lerr");
+  if(base){ e.textContent=""; $("#mk").disabled=false; $("#jn").disabled=false; }
+  else e.textContent="ห้องออนไลน์ยังใช้ไม่ได้ เปิดลิงก์ผ่าน claude.ai ด้วยบัญชีที่ได้รับสิทธิ์ผู้ร่วมแก้ไข";
+})();
+
+function show(id){ for(const s of ["lobby","wait","game"]) $("#"+s).hidden=s!==id; if(id==="game") fit(); }
+function myName(){ return ($("#nm").value||"").trim().slice(0,16)||"ผู้เล่น"; }
+const players=()=>rc?rc.peers().filter(p=>p.kind==="viewer"&&p.presence&&p.presence.name):[];
+
+async function enter(code,role){
+  const e=$("#lerr"); e.textContent="";
+  S.name=myName(); S.role=role; S.code=code; S.phase="wait"; S.solved=0; S.round=0; S.guestHere=false; S.strokes=[];
+  try{ rc=await base.join("dg-"+code.toLowerCase()); }
+  catch(err){ e.textContent="เข้าห้องไม่ได้ ลองใหม่อีกครั้ง"; S.phase="lobby"; return; }
+  rc.on("draw",onDraw); rc.on("game",onGame); rc.on("chat",onChat); rc.onPeers(onPeers);
+  try{ await rc.presence({name:S.name,role}); }catch(err){}
+  $("#wcode").textContent=code.toUpperCase(); $("#rc").textContent="รหัส "+code.toUpperCase();
+  $("#log").textContent=""; clearCv(); show("wait"); onPeers({joined:[]});
+  if(role==="guest") setTimeout(()=>{
+    if(rc&&S.phase==="wait"&&!players().some(p=>p.presence.role==="host")){ leaveRoom(); $("#lerr").textContent="ไม่พบห้องรหัสนี้ ลองตรวจรหัสอีกครั้ง"; }
+  },4000);
+}
+async function leaveRoom(){
+  const r=rc; rc=null; S.phase="lobby"; show("lobby");
+  try{ await r?.leave(); }catch(e){}
+}
+$("#mk").onclick=()=>{ let c=""; for(let i=0;i<5;i++) c+=ALPHA[Math.floor(Math.random()*ALPHA.length)]; enter(c,"host"); };
+$("#jn").onclick=()=>{ const c=$("#codeIn").value.trim().toLowerCase().replace(/[^a-z0-9]/g,""); if(c.length<5){ $("#lerr").textContent="ใส่รหัสห้อง 5 ตัว"; return; } enter(c,"guest"); };
+$("#cp").onclick=async()=>{ try{ await navigator.clipboard.writeText(S.code.toUpperCase()); $("#cp").textContent="คัดลอกแล้ว"; }catch(e){ $("#cp").textContent="กดค้างที่รหัสเพื่อคัดลอก"; } };
+$("#wleave").onclick=$("#leave").onclick=leaveRoom;
+
+/* ---------- peers ---------- */
+function onPeers(){
+  if(!rc) return;
+  const ps=players(); names={};
+  ps.forEach(p=>names[p.presence.role]=p.presence.name);
+  if(S.role==="host"){
+    const has=ps.some(p=>p.presence.role==="guest");
+    if(has&&!S.guestHere){
+      S.guestHere=true;
+      if(S.phase==="wait") startRound(Math.random()<.5?"host":"guest");
+      else if(S.phase!=="reveal"&&S.drawer==="guest") startRound("guest");
+      else syncGuest();
+    } else if(!has) S.guestHere=false;
+  }
+  render();
+}
+function startRound(d){ rc.emit("game",{t:"start",d,n:S.round+1,s:S.solved}); }
+let q=[],qt=0;
+function syncGuest(){
+  rc.emit("game",{t:"sync",d:S.drawer,n:S.round,s:S.solved,ph:S.phase,w:S.reveal,win:S.win});
+  for(const s of S.strokes){
+    q.push({t:"s",id:s.id,c:s.c,w:s.w,p:s.p.slice(0,2)});
+    for(let i=2;i<s.p.length;i+=200) q.push({t:"p",id:s.id,p:s.p.slice(i,i+200)});
+  }
+  if(!qt) qt=setInterval(()=>{ const m=q.shift(); if(!m||!rc){ clearInterval(qt); qt=0; return; } rc.emit("draw",m); },40);
+}
+
+/* ---------- game messages ---------- */
+function pick(){ let w; do{ w=WORDS[Math.floor(Math.random()*WORDS.length)]; }while(w===S.word); return w; }
+function onGame(m){
+  const d=m.data||{};
+  if(d.t==="start"){
+    S.drawer=d.d; S.round=d.n; S.solved=d.s; S.phase="draw"; S.strokes=[]; clearCv();
+    S.word=S.role===S.drawer?pick():"";
+    sys(S.role===S.drawer?"ถึงตาคุณวาด!":(names[S.drawer]||"เพื่อน")+" เป็นคนวาด");
+  }else if(d.t==="sync"){
+    S.drawer=d.d; S.round=d.n; S.solved=d.s; S.phase=d.ph; S.reveal=d.w||""; S.win=!!d.win; S.strokes=[]; clearCv();
+  }else if(d.t==="done"&&S.phase==="draw"){
+    S.phase="guess"; sys("วาดเสร็จแล้ว เริ่มเดาได้เลย!");
+  }else if(d.t==="giveup"&&S.phase==="guess"&&S.role===S.drawer){
+    rc.emit("game",{t:"end",w:S.word,win:false,s:S.solved});
+  }else if(d.t==="end"&&S.phase==="guess"){
+    S.phase="reveal"; S.reveal=d.w; S.win=d.win; S.solved=d.s;
+  }else if(d.t==="next"&&S.phase==="reveal"&&S.role==="host"){
+    startRound(S.drawer==="host"?"guest":"host");
+  }
+  render();
+}
+function onChat(m){
+  const d=m.data||{}; if(typeof d.x!=="string") return;
+  chatLine(String(d.n||"").slice(0,16),d.x,m.isMe);
+  const norm=s=>s.toLowerCase().replace(/[\s.,!?'"]/g,"");
+  if(!m.isMe&&S.phase==="guess"&&S.role===S.drawer&&S.word&&norm(d.x).includes(norm(S.word)))
+    rc.emit("game",{t:"end",w:S.word,win:true,s:S.solved+1});
+}
+function chatLine(n,x,me){
+  const el=document.createElement("div"); el.className="m"+(me?" me":"");
+  const s=document.createElement("small"); s.textContent=n; el.append(s,document.createTextNode(x));
+  addLog(el);
+}
+function sys(t){ const el=document.createElement("div"); el.className="m sys"; el.textContent=t; addLog(el); }
+function addLog(el){ const l=$("#log"); l.append(el); l.scrollTop=l.scrollHeight; }
+function sendChat(){
+  const i=$("#ci"),x=i.value.trim(); if(!x||!rc) return; i.value="";
+  rc.emit("chat",{n:S.name,x:x.slice(0,200),r:S.role}).catch(()=>{});
+  i.focus();
+}
+$("#cs").onclick=sendChat;
+$("#ci").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); sendChat(); } });
+$("#nx").onclick=()=>rc&&rc.emit("game",{t:"next"});
+
+/* ---------- render ---------- */
+function render(){
+  if(!rc||S.phase==="lobby") return;
+  if(S.phase==="wait"){
+    show("wait");
+    $("#wmsg").textContent=S.role==="host"?"กำลังรอเพื่อน…":"กำลังเข้าห้อง…";
+    return;
+  }
+  if(!$("#wait").hidden||$("#game").hidden) show("game");
+  const me=S.role===S.drawer, other=names[S.role==="host"?"guest":"host"]||"เพื่อน", drawerName=me?"คุณ":(names[S.drawer]||"เพื่อน");
+  const alone=players().length<2;
+  $("#who").textContent=alone?"เพื่อนหลุดจากห้อง":"คนวาด: "+drawerName;
+  $("#sc").textContent="เดาถูก "+S.solved;
+  const st=$("#status"); st.textContent="";
+  if(S.phase==="draw") st.append(me?"คำที่ต้องวาด":other+" กำลังวาด… รอกดวาดเสร็จก่อนค่อยเดา");
+  else if(S.phase==="guess") st.append(me?"คำที่วาด":"วาดเสร็จแล้ว! พิมพ์คำตอบในแชทได้เลย");
+  else st.append("จบรอบที่ "+S.round);
+  if(me&&S.phase!=="reveal"){ const w=document.createElement("span"); w.className="w"; w.textContent=S.word; st.append(w); }
+  if(me&&S.phase==="guess") st.append(" · รอเพื่อนเดา");
+  const ov=$("#ov"); ov.hidden=S.phase!=="reveal";
+  if(S.phase==="reveal"){ $("#ovt").textContent=S.win?"เดาถูก! 🎉":"ไม่เป็นไร"; $("#ova").textContent=S.reveal; }
+  $("#cv").classList.toggle("on",me&&S.phase==="draw");
+  buildTools();
+  $("#ci").placeholder=!me&&S.phase==="guess"?"พิมพ์คำตอบที่นี่…":"พิมพ์แชท…";
+}
+function buildTools(){
+  const t=$("#tools"), me=S.role===S.drawer, mode=me&&S.phase==="draw"?"draw":(S.phase==="guess"&&!me?"guess":(me&&S.phase==="guess"?"wait":"none"));
+  if(t.dataset.mode===mode) { sel(); return; }
+  t.dataset.mode=mode; t.textContent="";
+  const mk=(c,txt,fn)=>{ const b=document.createElement("button"); b.className=c; if(txt) b.textContent=txt; b.onclick=fn; t.append(b); return b; };
+  if(mode==="draw"){
+    COLORS.forEach(c=>{ const b=mk("sw","",()=>{T.color=c;T.erase=false;sel();}); b.style.background=c; b.dataset.c=c; b.setAttribute("aria-label","สี "+c); });
+    [4,10,22].forEach(s=>{ const b=mk("sz","",()=>{T.size=s;sel();}); b.dataset.s=s; const i=document.createElement("i"); i.style.width=i.style.height=(s/2+4)+"px"; b.append(i); b.setAttribute("aria-label","ขนาดเส้น"); });
+    mk("tb er","ยางลบ",()=>{T.erase=!T.erase;sel();});
+    mk("tb","ย้อนกลับ",()=>{ if(!S.strokes.length) return; S.strokes.pop(); redraw(); rc.emit("draw",{t:"undo"}); });
+    const cl=mk("tb","ล้างทั้งหมด",()=>{ if(!cl.dataset.a){ cl.dataset.a=1; cl.textContent="แน่ใจนะ?"; setTimeout(()=>{delete cl.dataset.a;cl.textContent="ล้างทั้งหมด";},2000); return; } delete cl.dataset.a; cl.textContent="ล้างทั้งหมด"; S.strokes=[]; redraw(); rc.emit("draw",{t:"clear"}); });
+    mk("tb","เปลี่ยนคำ",()=>{ S.word=pick(); render(); });
+    mk("pri tb","วาดเสร็จแล้ว",()=>rc.emit("game",{t:"done"}));
+    sel();
+  }else if(mode==="guess") mk("tb","ยอมแพ้ ขอดูเฉลย",()=>rc.emit("game",{t:"giveup"}));
+}
+function sel(){
+  document.querySelectorAll("#tools .sw").forEach(b=>b.classList.toggle("sel",!T.erase&&b.dataset.c===T.color));
+  document.querySelectorAll("#tools .sz").forEach(b=>b.classList.toggle("sel",+b.dataset.s===T.size));
+  document.querySelectorAll("#tools .er").forEach(b=>b.classList.toggle("sel",T.erase));
+}
+
+/* ---------- canvas ---------- */
+const cv=$("#cv"),ctx=cv.getContext("2d");
+const KX=cv.width/1000,KY=cv.height/1000;
+function fit(){
+  const st=$("#stage"),w=st.clientWidth-12,h=st.clientHeight-12; if(w<=0||h<=0) return;
+  let cw=w,ch=w*3/4; if(ch>h){ ch=h; cw=h*4/3; }
+  cv.style.width=Math.floor(cw)+"px"; cv.style.height=Math.floor(ch)+"px";
+}
+new ResizeObserver(fit).observe($("#stage"));
+function dot(s){ ctx.fillStyle=s.c; ctx.beginPath(); ctx.arc(s.p[0]*KX,s.p[1]*KY,s.w/2,0,Math.PI*2); ctx.fill(); }
+function line(s,a,b,c,d){ ctx.strokeStyle=s.c; ctx.lineWidth=s.w; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.beginPath(); ctx.moveTo(a*KX,b*KY); ctx.lineTo(c*KX,d*KY); ctx.stroke(); }
+function clearCv(){ ctx.fillStyle="#fff"; ctx.fillRect(0,0,cv.width,cv.height); }
+function redraw(){ clearCv(); for(const s of S.strokes){ dot(s); for(let i=2;i<s.p.length;i+=2) line(s,s.p[i-2],s.p[i-1],s.p[i],s.p[i+1]); } }
+function onDraw(m){
+  if(m.isMe&&m.sameTab) return;
+  const d=m.data||{};
+  if(d.t==="s"&&Array.isArray(d.p)){ const s={id:String(d.id),c:/^#[0-9a-f]{6}$/i.test(d.c)?d.c:"#000000",w:Math.min(40,+d.w||10),p:d.p.slice(0,2).map(Number)}; S.strokes.push(s); dot(s); }
+  else if(d.t==="p"&&Array.isArray(d.p)){
+    const s=S.strokes.find(x=>x.id===String(d.id)); if(!s) return;
+    for(let i=0;i+1<d.p.length;i+=2){ const x=+d.p[i],y=+d.p[i+1],n=s.p.length; line(s,s.p[n-2],s.p[n-1],x,y); s.p.push(x,y); }
+  }else if(d.t==="undo"){ S.strokes.pop(); redraw(); }
+  else if(d.t==="clear"){ S.strokes=[]; redraw(); }
+}
+let cur=null,buf=[],ft=0;
+const can=()=>rc&&S.phase==="draw"&&S.role===S.drawer;
+const pt=e=>{ const r=cv.getBoundingClientRect(); return [Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000))),Math.max(0,Math.min(1000,Math.round((e.clientY-r.top)/r.height*1000)))]; };
+function flush(){ ft=0; if(cur&&buf.length){ rc.emit("draw",{t:"p",id:cur.id,p:buf}); } buf=[]; }
+cv.addEventListener("pointerdown",e=>{
+  if(!can()) return; e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  const [x,y]=pt(e); cur={id:Math.random().toString(36).slice(2,8),c:T.erase?"#ffffff":T.color,w:T.size,p:[x,y]};
+  S.strokes.push(cur); dot(cur); buf=[]; rc.emit("draw",{t:"s",id:cur.id,c:cur.c,w:cur.w,p:[x,y]});
+});
+cv.addEventListener("pointermove",e=>{
+  if(!cur) return;
+  for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])){
+    const [x,y]=pt(ev),n=cur.p.length; line(cur,cur.p[n-2],cur.p[n-1],x,y); cur.p.push(x,y); buf.push(x,y);
+  }
+  if(!ft) ft=setTimeout(flush,70);
+});
+const up=()=>{ if(!cur) return; clearTimeout(ft); flush(); cur=null; };
+cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+clearCv();
+</script>
+</body>
+</html>
